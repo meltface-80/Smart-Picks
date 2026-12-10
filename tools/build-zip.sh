@@ -5,6 +5,7 @@ set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$here/dist}
 mkdir -p "$out"
+out=$(cd "$out" && pwd)   # absolute: the zip is written from two folders
 rm -f "$out/SmartPicks.zip"
 (cd "$here" && zip -qr -X "$out/SmartPicks.zip" SmartPicks -x "*.DS_Store")
 # the licence travels with the plugin, as SmartPicks/LICENSE

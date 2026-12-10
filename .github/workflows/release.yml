@@ -48,7 +48,10 @@ jobs:
         run: prove -lr t
       - name: Build SmartPicks.zip
         if: env.GO == '1'
-        run: echo "SHA1=$(tools/build-zip.sh dist)" >> "$GITHUB_ENV"
+        run: |
+          sha=$(tools/build-zip.sh dist)
+          echo "$sha" | grep -Eq '^[0-9a-f]{40}$'
+          echo "SHA1=$sha" >> "$GITHUB_ENV"
       - name: Release notes
         if: env.GO == '1'
         run: |
