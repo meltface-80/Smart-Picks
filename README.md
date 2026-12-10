@@ -21,7 +21,8 @@ Qobuz or TIDAL works best; Deezer and Spotify (Spotty) also work.
 
 ## Where it is
 
-- **My Apps > Smart Picks** holds today's picks, then *Why these picks*, *Tune* and *Rebuild today's picks*.
+- **My Apps > Smart Picks** holds today's picks, then *Why these picks*, *Tune*, *Settings* (the build hour and the
+  auto-add choice) and *Rebuild today's picks*.
 - **Material's Home** can show the picks as a scrollable list. Turn on *Smart Picks* under **Settings > Interface >
   Browse > Home screen items**.
 - **Settings > Plugins > Smart Picks** sets:

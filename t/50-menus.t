@@ -117,7 +117,7 @@ is_deeply(\@Stubs::NOTIFIED, [ ['material-skin', 'notification', 'internal', 're
 $kickAnswer = 1;
 my $r = feed(\&Plugins::SmartPicks::Menu::topLevel);
 is($r->{items}[0]{name}, Plugins::SmartPicks::Menu::NEEDS_SERVICE, 'no picks and no service: says a service is needed');
-is_deeply([ @{ names($r) }[1 .. 3] ], ['Why these picks', 'Tune', "Rebuild today\x{2019}s picks"], 'then Why these picks, Tune and Rebuild');
+is_deeply([ @{ names($r) }[1 .. 4] ], ['Why these picks', 'Tune', 'Settings', "Rebuild today\x{2019}s picks"], 'then Why these picks, Tune, Settings and Rebuild');
 is(scalar @kicked, 1, "and today's build was started");
 $Slim::Utils::PluginManager::ENABLED{'Plugins::Qobuz::Plugin'} = 1;
 $r = feed(\&Plugins::SmartPicks::Menu::topLevel);
@@ -147,7 +147,7 @@ is_deeply([ map { [ @$_{qw(name line1 line2 image type)} ] } @{ $r->{items} }[0 
 	['Slint', 'Slint', 'Spiderland', undef, 'playlist'], ['Bark Psychosis', 'Bark Psychosis', "Hex \x{b7} Stretch", 'https://d/hex.jpg', 'playlist'] ], "today's picks in order: the artist over the album, a stretch flagged, the cover");
 is($r->{items}[0]{url}, \&Plugins::SmartPicks::Album::page, "a pick opens its page");
 is($r->{items}[0]{passthrough}[0]{pick}{album}, 'Young Team', 'given the pick');
-is_deeply([ @{ names($r) }[3 .. $#{ $r->{items} }] ], ['Why these picks', 'Tune', "Rebuild today\x{2019}s picks"], 'no notes when a service is there and the stretch pick was found');
+is_deeply([ @{ names($r) }[3 .. $#{ $r->{items} }] ], ['Why these picks', 'Tune', 'Settings', "Rebuild today\x{2019}s picks"], 'no notes when a service is there and the stretch pick was found');
 is(scalar @kicked, 0, 'today has picks: no build');
 Plugins::SmartPicks::Build::changePicks(sub { Plugins::SmartPicks::Store::markAttempt($_[0], Plugins::SmartPicks::Build::dayKey(), { picks => 2, stretch => 'nothing two steps out' }, $_[1]) });
 $Slim::Utils::PluginManager::ENABLED{'Plugins::Qobuz::Plugin'} = 0;
@@ -159,7 +159,7 @@ $r = feed(\&Plugins::SmartPicks::Menu::homeFeed);
 is_deeply(names($r), ['Mogwai', 'Slint', 'Bark Psychosis'], "Material's Home list: the picks alone");
 $Stubs::PREFS{'plugin.smartpicks:enabled'} = 0;
 is_deeply(feed(\&Plugins::SmartPicks::Menu::homeFeed)->{items}, [], "switched off: Material's Home list shows nothing");
-is_deeply(names(feed(\&Plugins::SmartPicks::Menu::topLevel)), [Plugins::SmartPicks::Menu::SWITCHED_OFF, 'Why these picks', 'Tune', "Rebuild today\x{2019}s picks"], 'and the app no picks, only that it is off');
+is_deeply(names(feed(\&Plugins::SmartPicks::Menu::topLevel)), [Plugins::SmartPicks::Menu::SWITCHED_OFF, 'Why these picks', 'Tune', 'Settings', "Rebuild today\x{2019}s picks"], 'and the app no picks, only that it is off');
 $Stubs::PREFS{'plugin.smartpicks:enabled'} = 1;
 
 # --- a pick's page ---
