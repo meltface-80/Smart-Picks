@@ -69,3 +69,7 @@ program off Lyrion's own thread, so playback never waits on it.
 
 Releases are cut by hand: tag `vX.Y.Z` on `main`, and the Release workflow attaches the zip. See
 [CLAUDE.md](CLAUDE.md) for how the work is done and [CHANGELOG.md](CHANGELOG.md) for what changed.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).
