@@ -93,6 +93,21 @@ package Slim::Plugin::Base;
 sub initPlugin {}
 $INC{'Slim/Plugin/Base.pm'} = __FILE__;
 
+# OPMLBased: what initPlugin was given, by class (its feed, its tag).
+package Slim::Plugin::OPMLBased;
+our @ISA = ('Slim::Plugin::Base');
+our %INITED;
+sub initPlugin { my ($class, %args) = @_; $INITED{$class} = \%args }
+$INC{'Slim/Plugin/OPMLBased.pm'} = __FILE__;
+
+# Material's Home extras, as its HomeExtraBase registers them: tag → { feed, extra }. Material's own Plugin package
+# (registerHomeExtra, signalHomeExtraUpdate) is left to a test that wants Material there.
+package Plugins::MaterialSkin::HomeExtraBase;
+our @ISA = ('Slim::Plugin::OPMLBased');
+our %EXTRAS;
+sub initPlugin { my ($class, %args) = @_; my $extra = delete $args{extra}; $class->SUPER::initPlugin(%args); $EXTRAS{ $args{tag} } = { feed => $args{feed}, extra => $extra } }
+$INC{'Plugins/MaterialSkin/HomeExtraBase.pm'} = __FILE__;
+
 package Slim::Utils::PluginManager;
 our %ENABLED;
 sub isEnabled { $ENABLED{ $_[1] } ? 1 : 0 }
