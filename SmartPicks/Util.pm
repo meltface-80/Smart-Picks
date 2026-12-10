@@ -106,4 +106,32 @@ sub bareTitle {
 	return _trim($t);
 }
 
+# A Qobuz favourite's key (Mallard's QobuzMenu.pm favKey): title (its service marks off) and artist, lower case, a trailing
+# year off, accents off, words only ("Emilíana Torrini" is Qobuz's "Emiliana Torrini").
+sub favKey {
+	my ($title, $artist) = @_;
+	my $norm = sub { (my $s = lc str(truthy($_[0]) ? $_[0] : '')) =~ s/$WS*\([0-9]{4}\)$WS*\z//; $s = nfkd($s);
+		$s =~ s/[\x{0300}-\x{036f}]//g; $s =~ s/[^a-z0-9]+/ /g; trim($s) };
+	return $norm->(bareTitle($title)) . '|' . $norm->($artist);
+}
+
+# [build]'s answer over [records], built once per list (Mallard's Search.pm tableOf): asked again of the same list, the same table.
+my %tables;
+sub tableOf {
+	my ($name, $records, $build) = @_;
+	my $t = $tables{$name};
+	return $t->[1] if $t && $t->[0] == $records;
+	my $v = $build->($records || []);
+	$tables{$name} = [ $records, $v ];
+	return $v;
+}
+
+# The first of library [records] whose title and artist make favourite key [want], or undef (Mallard's QobuzMenu.pm recordByFavKey).
+sub recordByFavKey {
+	my ($records, $want) = @_;
+	return undef unless defined $want && $records;
+	my $t = tableOf('favKey', $records, sub { my %m; for (@{ $_[0] }) { my $k = favKey($_->{title}, $_->{subtitle}); $m{$k} //= $_ } \%m });
+	return $t->{$want};
+}
+
 1;

@@ -12,6 +12,8 @@ use Slim::Utils::Prefs;
 use Plugins::SmartPicks::Data;
 use Plugins::SmartPicks::Library;
 use Plugins::SmartPicks::Plays;
+use Plugins::SmartPicks::Services;
+use Plugins::SmartPicks::Sources;
 
 use constant VERSION => '0.0.1';
 
