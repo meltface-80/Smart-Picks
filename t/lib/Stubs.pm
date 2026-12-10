@@ -36,6 +36,9 @@ sub runTimers {
 	return $n;
 }
 
+# The first timer due (in time order) run, or 0 when there is none.
+sub runOne { return 0 unless @TIMERS; @TIMERS = sort { $a->{at} <=> $b->{at} } @TIMERS; my $t = shift @TIMERS; $t->{code}->($t->{obj}, @{ $t->{args} }); 1 }
+
 package Slim::Utils::Timers;
 sub setTimer { my ($obj, $at, $code, @args) = @_; push @Stubs::TIMERS, { obj => $obj, at => $at, code => $code, args => \@args }; 1 }
 sub killTimers { my ($obj, $code) = @_; @Stubs::TIMERS = grep { !(($_->{code} // 0) == $code && (defined $obj ? (defined $_->{obj} && $_->{obj} eq $obj) : !defined $_->{obj})) } @Stubs::TIMERS }
@@ -69,6 +72,23 @@ sub getString { $_[0] }
 sub import { no strict 'refs'; *{ caller() . '::cstring' } = \&cstring; *{ caller() . '::string' } = \&string }
 $INC{'Slim/Utils/Strings.pm'} = __FILE__;
 
+package Slim::Utils::OSDetect;
+our $PERSIST;
+sub getOS { 'Slim::Utils::OSDetect' }
+sub sqlHelperClass { 'Slim::Utils::OSDetect' }
+sub dbFile { $PERSIST }
+$INC{'Slim/Utils/OSDetect.pm'} = __FILE__;
+
+package Slim::Schema;
+our $DBH;
+sub dbh { $DBH or die "no database\n" }
+$INC{'Slim/Schema.pm'} = __FILE__;
+
+package Slim::Music::Import;
+our $LAST_SCAN = 0;
+sub lastScanTime { $LAST_SCAN }
+$INC{'Slim/Music/Import.pm'} = __FILE__;
+
 package Slim::Plugin::Base;
 sub initPlugin {}
 $INC{'Slim/Plugin/Base.pm'} = __FILE__;
@@ -94,7 +114,20 @@ sub pluginData { my ($s, $k, $v) = @_; $s->{pd}{$k} = $v if @_ > 2; $s->{pd}{$k}
 package Slim::Control::Request;
 our %DISPATCH;
 sub addDispatch { my ($words, $spec) = @_; $DISPATCH{ join ' ', @$words } = $spec }
-sub subscribe {}
+our @SUBS;
+sub subscribe { my ($cb, $filter) = @_; push @SUBS, [ $cb, $filter ] }
+# A notification [words] delivered to each subscriber whose filter it matches (as Lyrion matches [[first], [second]]).
+sub notify {
+	my ($client, @words) = @_;
+	for my $s (@SUBS) {
+		my ($cb, $f) = @$s;
+		next if $f && grep { my $i = $_; ref $f->[$i] eq 'ARRAY' && !grep { $_ eq ($words[$i] // '') } @{ $f->[$i] } } 0 .. $#$f;
+		$cb->(bless { results => {}, words => [@words], client => $client }, 'Slim::Control::Request');
+	}
+}
+sub client { $_[0]{client} }
+sub getRequest { $_[0]{words}[ $_[1] ] }
+sub isCommand { my ($r, $want) = @_; for my $i (0 .. $#$want) { return 0 unless grep { $_ eq ($r->{words}[$i] // '') } @{ $want->[$i] } } 1 }
 sub unsubscribe {}
 sub notifyFromArray { push @Stubs::NOTIFIED, $_[1] }
 # [cb] answered from %Stubs::ANSWERS by the words' first two (or first one): a hash (results), or 'ERROR'.

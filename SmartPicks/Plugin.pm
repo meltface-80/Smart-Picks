@@ -9,6 +9,10 @@ use base qw(Slim::Plugin::Base);
 use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 
+use Plugins::SmartPicks::Data;
+use Plugins::SmartPicks::Library;
+use Plugins::SmartPicks::Plays;
+
 use constant VERSION => '0.0.1';
 
 my $log = Slim::Utils::Log->addLogCategory({
@@ -19,12 +23,17 @@ my $log = Slim::Utils::Log->addLogCategory({
 
 my $prefs = preferences('plugin.smartpicks');
 
-sub log { $log }
+sub logger { $log }
 
 sub initPlugin {
 	my $class = shift;
 	$class->SUPER::initPlugin(@_);
+	Plugins::SmartPicks::Library::init($log);   # the library, read off Lyrion's thread after every scan
+	Plugins::SmartPicks::Plays::init($log);     # the play log
 }
+
+# Lyrion stopping: what is still to be written, written.
+sub shutdownPlugin { eval { Plugins::SmartPicks::Data::flush() } }
 
 sub getDisplayName { 'PLUGIN_SMARTPICKS' }
 
