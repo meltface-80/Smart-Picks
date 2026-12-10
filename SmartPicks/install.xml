@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<extension>
+	<id>26b8f5d0-1014-4eb3-afca-39e1b5eb9b35</id>
+	<name>PLUGIN_SMARTPICKS</name>
+	<module>Plugins::SmartPicks::Plugin</module>
+	<version>0.0.1</version>
+	<description>PLUGIN_SMARTPICKS_DESC</description>
+	<creator>MusicD Projects</creator>
+	<homepageURL>https://github.com/meltface-80/Smart-Picks-for-LMS</homepageURL>
+	<icon>plugins/SmartPicks/html/images/smartpicks_svg.png</icon>
+	<defaultState>enabled</defaultState>
+	<category>misc</category>
+	<targetApplication>
+		<id>SlimServer</id>
+		<minVersion>9.0.0</minVersion>
+		<maxVersion>*</maxVersion>
+	</targetApplication>
+	<optionsURL>plugins/SmartPicks/settings/basic.html</optionsURL>
+</extension>

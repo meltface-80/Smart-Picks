@@ -1,0 +1,135 @@
+package Stubs;
+
+# STAND-INS FOR LYRION'S OWN MODULES, so the plugin's modules load and run under `prove` without a server. Only what the
+# plugin calls is here. Timers run when a test calls Stubs::runTimers (never by themselves); requests answer what a test
+# put in %Stubs::ANSWERS; HTTP GETs answer what a test put in %Stubs::HTTP.
+
+use strict;
+use warnings;
+
+use FindBin ();
+
+# Plugins::SmartPicks::X is SmartPicks/X.pm of this repository, as Lyrion maps a plugin's folder.
+our $ROOT = "$FindBin::Bin/../SmartPicks";
+unshift @INC, sub {
+	my (undef, $file) = @_;
+	return unless $file =~ m{^Plugins/SmartPicks/(.+)$};
+	open(my $fh, '<', "$ROOT/$1") or return;
+	$INC{$file} = "$ROOT/$1";
+	return $fh;
+};
+
+our (@TIMERS, %ANSWERS, %HTTP, @ASKED, @FETCHED, %PREFS, @NOTIFIED, @LOG);
+our $NOW;   # a fixed clock for Time::HiRes::time when set
+
+sub reset { @TIMERS = (); %ANSWERS = (); %HTTP = (); @ASKED = (); @FETCHED = (); %PREFS = (); @NOTIFIED = (); @LOG = () }
+
+# Every timer due (all of them, in time order), including those the timers themselves set, up to [max] runs.
+sub runTimers {
+	my $max = shift || 1000;
+	my $n = 0;
+	while (@TIMERS && $n++ < $max) {
+		@TIMERS = sort { $a->{at} <=> $b->{at} } @TIMERS;
+		my $t = shift @TIMERS;
+		$t->{code}->($t->{obj}, @{ $t->{args} });
+	}
+	return $n;
+}
+
+package Slim::Utils::Timers;
+sub setTimer { my ($obj, $at, $code, @args) = @_; push @Stubs::TIMERS, { obj => $obj, at => $at, code => $code, args => \@args }; 1 }
+sub killTimers { my ($obj, $code) = @_; @Stubs::TIMERS = grep { !(($_->{code} // 0) == $code && (defined $obj ? (defined $_->{obj} && $_->{obj} eq $obj) : !defined $_->{obj})) } @Stubs::TIMERS }
+$INC{'Slim/Utils/Timers.pm'} = __FILE__;
+
+package Slim::Utils::Log;
+sub addLogCategory { bless {}, 'Slim::Utils::Log::Stub' }
+sub logger { bless {}, 'Slim::Utils::Log::Stub' }
+sub import { no strict 'refs'; *{ caller() . '::logger' } = \&logger }
+package Slim::Utils::Log::Stub;
+sub AUTOLOAD { my $s = shift; our $AUTOLOAD; (my $l = $AUTOLOAD) =~ s/.*:://; return if $l eq 'DESTROY'; push @Stubs::LOG, [ $l, @_ ]; 1 }
+$INC{'Slim/Utils/Log.pm'} = __FILE__;
+
+package Slim::Utils::Prefs;
+sub preferences { my $ns = shift; bless { ns => $ns }, 'Slim::Utils::Prefs::Stub' }
+sub dir { $ENV{SP_TEST_PREFS} || '/tmp' }
+sub import { no strict 'refs'; *{ caller() . '::preferences' } = \&preferences }
+package Slim::Utils::Prefs::Stub;
+sub get { my ($s, $k) = @_; $Stubs::PREFS{"$s->{ns}:$k"} }
+sub set { my ($s, $k, $v) = @_; $Stubs::PREFS{"$s->{ns}:$k"} = $v }
+sub init { my ($s, $h) = @_; $Stubs::PREFS{"$s->{ns}:$_"} //= $h->{$_} for keys %$h }
+sub setChange {}
+sub setValidate {}
+sub client { $_[0] }
+$INC{'Slim/Utils/Prefs.pm'} = __FILE__;
+
+package Slim::Utils::Strings;
+sub string { $_[0] }
+sub cstring { $_[1] }
+sub getString { $_[0] }
+sub import { no strict 'refs'; *{ caller() . '::cstring' } = \&cstring; *{ caller() . '::string' } = \&string }
+$INC{'Slim/Utils/Strings.pm'} = __FILE__;
+
+package Slim::Plugin::Base;
+sub initPlugin {}
+$INC{'Slim/Plugin/Base.pm'} = __FILE__;
+
+package Slim::Utils::PluginManager;
+our %ENABLED;
+sub isEnabled { $ENABLED{ $_[1] } ? 1 : 0 }
+$INC{'Slim/Utils/PluginManager.pm'} = __FILE__;
+
+package Slim::Player::Client;
+our @CLIENTS;
+sub clients { @CLIENTS }
+sub getClient { my $id = shift; my ($c) = grep { $_->id eq ($id // '') } @CLIENTS; $c }
+$INC{'Slim/Player/Client.pm'} = __FILE__;
+
+package Stubs::Client;
+sub new { my ($c, $id) = @_; bless { id => $id, executed => [] }, $c }
+sub id { $_[0]{id} }
+sub name { $_[0]{id} }
+sub execute { my ($s, $w) = @_; push @{ $s->{executed} }, $w; 1 }
+sub pluginData { my ($s, $k, $v) = @_; $s->{pd}{$k} = $v if @_ > 2; $s->{pd}{$k} }
+
+package Slim::Control::Request;
+our %DISPATCH;
+sub addDispatch { my ($words, $spec) = @_; $DISPATCH{ join ' ', @$words } = $spec }
+sub subscribe {}
+sub unsubscribe {}
+sub notifyFromArray { push @Stubs::NOTIFIED, $_[1] }
+# [cb] answered from %Stubs::ANSWERS by the words' first two (or first one): a hash (results), or 'ERROR'.
+sub executeRequest {
+	my ($client, $words, $cb) = @_;
+	push @Stubs::ASKED, [ ($client ? $client->id : undef), @$words ];
+	my $k2 = join ' ', grep { defined } @$words[0, 1];
+	my $a = exists $Stubs::ANSWERS{$k2} ? $Stubs::ANSWERS{$k2} : $Stubs::ANSWERS{ $words->[0] };
+	$a = $a->($client, $words) if ref $a eq 'CODE';
+	my $req = bless { results => (ref $a eq 'HASH' ? $a : {}), error => (!defined $a || (!ref $a && $a eq 'ERROR')) ? 1 : 0 }, 'Slim::Control::Request';
+	$cb->($req) if $cb && !$req->{error};
+	return $req;
+}
+sub isStatusError { $_[0]{error} }
+sub getResults { $_[0]{results} }
+sub getResult { $_[0]{results}{ $_[1] } }
+$INC{'Slim/Control/Request.pm'} = __FILE__;
+
+package Slim::Networking::SimpleAsyncHTTP;
+sub new { my ($c, $ok, $err, $opt) = @_; bless { ok => $ok, err => $err }, $c }
+sub get {
+	my ($s, $url) = @_;
+	push @Stubs::FETCHED, $url;
+	my ($k) = grep { index($url, $_) == 0 } sort { length $b <=> length $a } keys %Stubs::HTTP;
+	my $a = defined $k ? $Stubs::HTTP{$k} : undef;
+	$a = $a->($url) if ref $a eq 'CODE';
+	return $s->{err}->($s, 'HTTP 404') unless defined $a;
+	$s->{content} = $a;
+	$s->{ok}->($s);
+}
+sub content { $_[0]{content} }
+sub code { 200 }
+sub headers { bless {}, 'Stubs::Headers' }
+package Stubs::Headers;
+sub content_type { 'application/json' }
+$INC{'Slim/Networking/SimpleAsyncHTTP.pm'} = __FILE__;
+
+1;
