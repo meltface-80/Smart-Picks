@@ -3,7 +3,7 @@
 	<id>26b8f5d0-1014-4eb3-afca-39e1b5eb9b35</id>
 	<name>PLUGIN_SMARTPICKS</name>
 	<module>Plugins::SmartPicks::Plugin</module>
-	<version>0.0.1</version>
+	<version>0.0.2</version>
 	<description>PLUGIN_SMARTPICKS_DESC</description>
 	<creator>MusicD Projects</creator>
 	<homepageURL>https://github.com/meltface-80/Smart-Picks</homepageURL>
