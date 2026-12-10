@@ -9,6 +9,7 @@ use base qw(Slim::Plugin::Base);
 use Slim::Utils::Log;
 use Slim::Utils::Prefs;
 
+use Plugins::SmartPicks::Build;
 use Plugins::SmartPicks::Data;
 use Plugins::SmartPicks::Library;
 use Plugins::SmartPicks::Plays;
@@ -24,6 +25,7 @@ my $log = Slim::Utils::Log->addLogCategory({
 });
 
 my $prefs = preferences('plugin.smartpicks');
+$prefs->init({ enabled => 1, hour => Plugins::SmartPicks::Build::HOUR_DEFAULT, addTo => 'off' });
 
 sub logger { $log }
 
@@ -32,6 +34,7 @@ sub initPlugin {
 	$class->SUPER::initPlugin(@_);
 	Plugins::SmartPicks::Library::init($log);   # the library, read off Lyrion's thread after every scan
 	Plugins::SmartPicks::Plays::init($log);     # the play log
+	Plugins::SmartPicks::Build::init($log);     # the daily build, on its clock
 }
 
 # Lyrion stopping: what is still to be written, written.

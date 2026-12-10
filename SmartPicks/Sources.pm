@@ -240,18 +240,20 @@ my $favs = { at => 0, read => 0, keys => [] };
 our $GEN = 0;
 sub forget { %inLib = (); $favs->{at} = 0; $GEN++ }
 
-# Qobuz's favourite albums' keys (title|artist, and "title (version)"|artist), kept ten minutes, to [cb]: { read, keys }.
+# Qobuz's favourite albums' keys (title|artist, and "title (version)"|artist) and artists, kept ten minutes, to [cb]:
+# { read, keys, artists }.
 # A read that fails keeps what was known.
 sub favourites {
 	my ($pid, $cb) = @_;
 	return $cb->($favs) if $favs->{at} && time() - $favs->{at} < FAV_TTL;
 	Plugins::SmartPicks::Services::favourites(_client($pid), sub {
 		my $list = shift or return $cb->($favs);
-		my (%seen, @keys);
+		my (%seen, @keys, @artists);
 		for my $a (@$list) {
 			for my $k (Plugins::SmartPicks::Util::favKey($a->{title}, $a->{artist}), (_t($a->{version}) ? Plugins::SmartPicks::Util::favKey("$a->{title} ($a->{version})", $a->{artist}) : ())) { push @keys, $k unless $seen{$k}++ }
+			push @artists, _rowArtist($a->{artist});
 		}
-		$favs = { at => time(), read => 1, keys => \@keys };
+		$favs = { at => time(), read => 1, keys => \@keys, artists => \@artists };
 		$cb->($favs);
 	});
 }
