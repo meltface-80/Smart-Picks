@@ -2,9 +2,7 @@
 
 A Lyrion Music Server plugin that picks five or six albums a day by artists you don't own. The picks are chosen from
 your library and your listening, and each one is found on a streaming service your server has: Qobuz, TIDAL, Deezer
-or Spotify. It is the Smart Picks of Mallard
-([MusicD-LMS-Remote](https://github.com/meltface-80/MusicD-LMS-Remote)) as a plugin of its own, with the same
-features and the same rules.
+or Spotify.
 
 ## Install
 
