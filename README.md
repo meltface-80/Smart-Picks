@@ -67,7 +67,8 @@ program off Lyrion's own thread, so playback never waits on it.
 - `tools/parity/run.sh <path to MusicD-LMS-Remote>` runs Mallard's parity test against this plugin.
 - `tools/build-zip.sh` builds `SmartPicks.zip`.
 
-Releases are cut by hand: tag `vX.Y.Z` on `main`, and the Release workflow attaches the zip. See
+A release is cut by merging a release PR to `main` that sets the new version; the Release workflow then tags it and
+publishes the zip. See
 [CLAUDE.md](CLAUDE.md) for how the work is done and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Licence

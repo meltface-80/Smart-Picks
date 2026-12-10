@@ -19,11 +19,14 @@ If something is unclear, ask the owner. Do not decide on your own.
   one cohesive commit per step.
 * Commit messages and PR descriptions say *what* and *why*, without chatter.
 
-## 2. Tags and releases: only by hand
+## 2. Tags and releases: by a release PR
 
-* **Never auto-tag.** No workflow, hook or script creates a tag or GitHub release on an ordinary commit or merge.
-* A release is cut when there is a working version: tag `vX.Y.Z` on `main` (the first is `v0.0.1`), then the Release
-  workflow (run on that tag, or by `workflow_dispatch`) builds `SmartPicks.zip` and attaches it to the release.
+* **A release is a merge of its own.** It is cut when there is a working version, by a release PR merged to `main`:
+  it sets the new version in `SmartPicks/install.xml` and `Plugin.pm` and renames `## Unreleased` in `CHANGELOG.md`
+  to `## vX.Y.Z` (the first is `v0.0.1`). On that merge the Release workflow tags the commit `vX.Y.Z`, tests it, builds
+  `SmartPicks.zip` and publishes the release with the zip.
+* **Nothing else tags.** Any other merge leaves the version as it is (already tagged, or with no section of its own),
+  so the Release workflow releases nothing. No other workflow, hook or script creates a tag or release.
 * Any workflow that releases filters its tags:
   ```yaml
   on:
