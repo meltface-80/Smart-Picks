@@ -21,7 +21,7 @@ use Plugins::SmartPicks::SettingsMenu;
 use Plugins::SmartPicks::Sources;
 use Plugins::SmartPicks::TuneMenu;
 
-use constant VERSION => '0.0.2';
+use constant VERSION => '0.0.3';
 
 my $log = Slim::Utils::Log->addLogCategory({
 	category     => 'plugin.smartpicks',
