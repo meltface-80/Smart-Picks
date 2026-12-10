@@ -1,68 +1,60 @@
-# Claude Instructions for Repository Management & Releases
+# Claude Instructions for Smart Picks for LMS
 
-You are an expert AI software developer and repository maintainer. Your primary goal is to help me develop features, fix bugs, and manage code without causing repository bloat, accidental tags, or cluttered commit histories.
+Smart Picks is a Lyrion Music Server (LMS) plugin: five or six albums a day by artists you don't own, chosen from your
+library and your listening, found on the streaming services LMS has (Qobuz, TIDAL, Deezer, Spotify). It is the Smart
+Picks of Mallard (meltface-80/MusicD-LMS-Remote, `lms-plugin/MallardHelper/Smart*.pm`) as a plugin of its own: the
+same features, the same rules. Its screens are Lyrion's own menus, styled by the Material skin: a scrollable list on
+Material's Home, an app in My Apps, and a settings page under Settings > Plugins.
 
-Follow these strict operational rules when interacting with this repository, writing code, or generating instructions.
-
-step 4 is important and to be followed for all work
-
----
-
-## 1. Branching Strategy & Workflow Adherence
-We follow a strict **Two-Tier Deployment Workflow** to decouple day-to-day development from production releases:
-* **`main` / `master`:** Pure production code. Never suggest making direct commits here. Code only arrives via a reviewed Pull Request from a release, staging, or hotfix branch.
-* **`develop`:** Integration branch for active feature work. All feature branches must branch off `develop` and target `develop` for their Pull Requests.
-* **`release/vX.Y.Z`:** Ephemeral staging branches created from `develop` when preparing a milestone. Once fully stable, this branch is merged into `main` (where a tag is cut) and back into `develop`.
-
-When writing scripts, creating documentation, or guiding me through git commands, **always map the actions to this specific workflow**.
+If something is unclear, ask the owner. Do not decide on your own.
 
 ---
 
-## 2. Preventing Tag & Release Bloat
-* **Never Auto-Tag Commits:** Do not write or suggest CI/CD pipelines, git hooks, or local scripts that automatically create a Git tag or GitHub Release on standard commits or individual Pull Request merges.
-* **Semantic Tagging Only:** Instruct that tags should strictly be cut manually or via a `workflow_dispatch` event when a release is finalized.
-* **Tag Trigger Guard:** Ensure any GitHub Actions YAML templates you generate enforce tag filtering:
+## 1. Branches: a branch per step, merged to `main`
+
+* **`main`** is what releases are cut from. Nothing is committed to it directly.
+* Each step, bug or feature is a branch of its own, cut from the latest `main`, named for what it does
+  (e.g. `03-library-helper`).
+* It goes into `main` by a pull request you open and merge yourself once the tests are green: **Squash and merge**,
+  one cohesive commit per step.
+* Commit messages and PR descriptions say *what* and *why*, without chatter.
+
+## 2. Tags and releases: only by hand
+
+* **Never auto-tag.** No workflow, hook or script creates a tag or GitHub release on an ordinary commit or merge.
+* A release is cut when there is a working version: tag `vX.Y.Z` on `main` (the first is `v0.0.1`), then the Release
+  workflow (run on that tag, or by `workflow_dispatch`) builds `SmartPicks.zip` and attaches it to the release.
+* Any workflow that releases filters its tags:
   ```yaml
   on:
     push:
       tags:
         - 'v*.*.*'
   ```
+* The version is the same everywhere it is shown: `SmartPicks/install.xml`, `SmartPicks/Plugin.pm` (`VERSION`),
+  `repo.xml` (version, zip url and its `sha`), `CHANGELOG.md`'s heading.
+* `repo.xml` lives at the root of `main`; Lyrion installs from its raw GitHub address. After a release, `repo.xml` is
+  updated to that release's zip and checksum on a branch of its own, merged to `main`.
 
----
+## 3. Changelog
 
-## 3. Commit Hygiene & Pull Requests
-* **Squash Merges First:** When generating instructions on how to merge feature branches into `develop`, always advise using GitHub's **Squash and Merge** option to compress iterative development commits ("fixed typo", "debug print") into a single, cohesive historical log.
-* **Atomic, Clear Explanations:** When writing commit messages or PR descriptions, focus on the *why* and *what*, avoiding conversational clutter.
+* What each merged change does goes in `CHANGELOG.md` under `## Unreleased`; a release renames it to the version.
 
+## 4. Lyrion's one thread
 
----
+* LMS runs every plugin on one thread that also feeds the players. Nothing here may block it: no `sleep`, no blocking
+  HTTP (only `Slim::Networking::SimpleAsyncHTTP`), long loops cut into timers.
+* Heavy reading (the library, play counts) is done by a helper program (`SmartPicks/LibraryHelper.pl`) started with
+  Lyrion's own perl, off Lyrion's thread; Lyrion's thread only starts it and reads its answer.
+* A timer that does real work first checks `Plugins::SmartPicks::Nested::later` (it may fire inside Lyrion's own work).
+* Other plugins (Qobuz, TIDAL, Listen Later, Material) are never changed; every call into them is guarded (enabled,
+  the function exists, failures caught) and answered once.
 
-## 4. Work goes to `dev`; a version bump only when I say
+## 5. Quality gates
 
-The migration to C# is done; its branch, `migration`, is now `dev`.
-
-1. Each bug or feature is a branch of its own, named for its `bug-list.md` item (e.g. `19-apk-publish-on-latest-main`), cut from `dev`.
-2. Tested (`npm run check` and the C# suite green, each test shown failing once), it goes into `dev` by a pull request you open and merge yourself. No version change on these merges: what each changes goes in CHANGELOG.md under `## Unreleased`.
-3. I update my install from `dev`: Mandarin OS's test image (the `test-os` pre-release) and its in-app updates, and the Android app from the `test-android` pre-release. Tell me how to update when there is something new on it.
-4. When all the work is done I'll tell you to bump the version. Then, on one branch into `dev`: the version everywhere it is shown (server, Android `versionName`/`versionCode`), `## Unreleased` renamed to the version, and the README and the Pages site (`docs/`) brought fully up to date with everything since the last version, so that a single merge of `dev` to main brings everything up to date. I merge `dev` to main; then you run the Release workflow for that version.
-5. Mark a `bug-list.md` item Fixed only when I say so.
-6. Each change to Mandarin Bridge (Android, Linux, the Pi's) raises its patch number on its own branch: `versionName` and
-   `versionCode` in `bridge/android/app/build.gradle.kts` (0.3.1, then 0.3.2, …), its entries under that version in
-   `bridge/CHANGELOG.md`, and the README's and the Pages site's Bridge version and download links to match.
-7. Each change to Mandarin OS (`os/`) raises its patch number on its own branch (0.1.0, then 0.1.1, …): `os/VERSION`,
-   which the installer, the system page and the image's file name show, so a stick written for testing says which it
-   is; its entries under that version in `os/CHANGELOG.md`. os-image.yml's version job refuses a pull request without it.
-
----
-
-## 5. Quality gates (machine-enforced)
-
-`docs/quality-plan.md` says what they are and why. The rules no tool can check:
-
-* **`npm run check` is green before every push**: the gates (`npm run gates`: file length, `@ts-check` and `tsc`, ESLint) and the whole suite. The pre-commit hook runs the gates; CI runs all of it on every push and the image waits for it. Never `--no-verify`, never a hook or workflow edit that skips a gate.
-* **Baselines only shrink.** A file in `tools/quality/allowance.json`, or under `exempt` in `tools/quality/policy.json`, is never grown: what a change needs goes in a new module under 400 lines, or the file is split first. Never raise a length entry, add a lint suppression or `eslint-disable`, or add a module to `tools/quality/ts-baseline.json` to make a change pass; if it seems necessary, ask first. The baselines are written by their tools (`npm run lines -- accept`, `npm run lint:prune`), never by hand.
-* **Never loosen a rule to get green.** A lint rule a file breaks on purpose is turned off for that file in `tools/lint/eslint.config.js`, with the reason beside it. A test is never skipped, disabled or loosened; find the cause.
-* **Every new server module opens with `// @ts-check`** and carries JSDoc on what it exports. A listed module touched for a change gains the pragma when the change is in it anyway, and leaves the list.
-* **A test proves something:** break the code once and watch it fail before trusting it.
-* **This file shrinks as the tools take over.** A rule a tool can check moves out of here and into a gate.
+* **`prove -lr t` is green before every push**; CI runs it on every push and pull request.
+* **A test proves something:** break the code once and watch the test fail before trusting it.
+* A test is never skipped, disabled or loosened to get green; find the cause.
+* Every module stays under 400 lines; a module that would grow past it is split first.
+* Each module opens with a comment saying what it is and, where it is a port, which Mallard module it ports.
+* Mark nothing as done or fixed that has not been checked.

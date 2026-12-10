@@ -1,0 +1,5 @@
+PLUGIN_SMARTPICKS
+	EN	Smart Picks
+
+PLUGIN_SMARTPICKS_DESC
+	EN	Five or six albums a day by artists you don't own, chosen from your library and your listening, found on Qobuz, TIDAL, Deezer or Spotify.
