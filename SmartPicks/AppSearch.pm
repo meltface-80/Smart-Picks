@@ -95,6 +95,25 @@ sub run {
 	list($pid, 0, sub { $go->() });
 }
 
+# An app album's tracks as Lyrion's plain answer gives them, with their urls (want_url), to [cb]: [{ title, url, image }],
+# or undef when the app can't be asked or didn't answer. [act] is the album row's own browse action.
+sub tracks {
+	my ($act, $pid, $cb) = @_;
+	my $go = sub {
+		return $cb->(undef) unless $act && Plugins::SmartPicks::AppMenu::isBrowse($act) && Plugins::SmartPicks::AppMenu::allowedCommand($act->{cmd}, \%appTags);
+		my %params = %{ $act->{params} };
+		delete $params{menu};   # without it Lyrion answers plainly: urls, not menus
+		my @words = (@{ $act->{cmd} }, 0, 200, (map { "$_:" . Plugins::SmartPicks::Util::str($params{$_}) } sort keys %params), 'want_url:1');
+		Plugins::SmartPicks::Ask::ask(_client($pid), \@words, sub {
+			my $r = shift or return $cb->(undef);
+			my @t = grep { ref $_ eq 'HASH' && _t($_->{isaudio}) && _t($_->{url}) && !ref $_->{url} } @{ ref $r->{loop_loop} eq 'ARRAY' ? $r->{loop_loop} : [] };
+			$cb->([ map { +{ title => Plugins::SmartPicks::Util::str(_t($_->{name}) ? $_->{name} : _t($_->{title}) ? $_->{title} : ''), url => $_->{url}, image => $_->{image} } } @t ]);
+		});
+	};
+	return $go->() if %appTags;
+	list($pid, 0, sub { $go->() });
+}
+
 sub _rows { my $v = shift; ($v && $v->{menu} && $v->{menu}{rows}) || [] }
 
 # [app]'s search row's action for [pid] (undef: it has none), to [cb]->(act, 1); an engine failure as [cb]->(undef, undef, status, error).
