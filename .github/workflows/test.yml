@@ -14,3 +14,20 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libjson-xs-perl libdbi-perl libdbd-sqlite3-perl libproc-background-perl
       - name: Tests
         run: prove -lr t
+
+  parity:
+    # Mallard's own parity test, run against this plugin's Perl: Smart Picks here chooses exactly as Mallard's does.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: meltface-80/MusicD-LMS-Remote
+          path: mallard
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Perl modules the tests need
+        run: sudo apt-get update && sudo apt-get install -y libjson-xs-perl
+      - name: Parity with Mallard
+        run: tools/parity/run.sh mallard
