@@ -6,7 +6,7 @@
 	<version>0.0.1</version>
 	<description>PLUGIN_SMARTPICKS_DESC</description>
 	<creator>MusicD Projects</creator>
-	<homepageURL>https://github.com/meltface-80/Smart-Picks-for-LMS</homepageURL>
+	<homepageURL>https://github.com/meltface-80/Smart-Picks</homepageURL>
 	<icon>plugins/SmartPicks/html/images/smartpicks_svg.png</icon>
 	<defaultState>enabled</defaultState>
 	<category>misc</category>

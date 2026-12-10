@@ -1,0 +1,52 @@
+name: Release
+
+# Run by hand only: on a version tag pushed to main (vX.Y.Z), or from the Actions tab for a tag that already exists.
+# Never on an ordinary push or merge. It tests the tagged code, checks the tag is the plugin's version, builds
+# SmartPicks.zip and attaches it to the tag's GitHub release, whose notes are that version's CHANGELOG section and the
+# zip's sha1 (the checksum repo.xml carries).
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'The existing tag to release, e.g. v0.0.1'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: The tag is a version
+        run: echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'
+      - name: The tag is the plugin's version
+        run: test "v$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' SmartPicks/install.xml)" = "$TAG"
+      - name: Perl modules the tests need
+        run: sudo apt-get update && sudo apt-get install -y libjson-xs-perl libdbi-perl libdbd-sqlite3-perl libproc-background-perl
+      - name: Tests
+        run: prove -lr t
+      - name: Build SmartPicks.zip
+        run: echo "SHA1=$(tools/build-zip.sh dist)" >> "$GITHUB_ENV"
+      - name: Release notes
+        run: |
+          awk -v v="${TAG#v}" '/^## /{on = ($2 == v || $2 == "v" v); next} on' CHANGELOG.md > notes.md
+          test -s notes.md
+          printf '\nSmartPicks.zip sha1: `%s`\n' "$SHA1" >> notes.md
+      - name: Publish
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/SmartPicks.zip --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" dist/SmartPicks.zip --title "Smart Picks $TAG" --notes-file notes.md --verify-tag
+          fi
