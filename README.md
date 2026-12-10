@@ -23,7 +23,7 @@ Qobuz or TIDAL works best; Deezer and Spotify (Spotty) also work.
   auto-add choice) and *Rebuild today's picks*.
 - **Material's Home** can show the picks as a scrollable list. Turn on *Smart Picks* under **Settings > Interface >
   Browse > Home screen items**.
-- **Settings > Plugins > Smart Picks** sets:
+- **Settings > Plugins > Smart Picks & Apps > Smart Picks > Settings** sets:
   - Smart Picks on or off.
   - The hour the day's picks are built (04:00 unless you change it).
   - What happens to the five genre picks as soon as they are chosen: nothing, add them to your library, or add them
@@ -60,15 +60,6 @@ Five of the picks are near your listening. One, the stretch pick, is two steps f
 Nothing touches your music files or Lyrion's database; Smart Picks only reads them. Your library is read by a helper
 program off Lyrion's own thread, so playback never waits on it.
 
-## Development
-
-- `prove -lr t` runs the tests, with stand-ins for Lyrion's own modules.
-- `tools/parity/run.sh <path to MusicD-LMS-Remote>` runs Mallard's parity test against this plugin.
-- `tools/build-zip.sh` builds `SmartPicks.zip`.
-
-A release is cut by merging a release PR to `main` that sets the new version; the Release workflow then tags it and
-publishes the zip. See
-[CLAUDE.md](CLAUDE.md) for how the work is done and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Licence
 
