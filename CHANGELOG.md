@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.1
 
 - The plugin's skeleton: Lyrion finds it as Smart Picks; tests run with `prove -lr t`, and on every push.
 - Smart Picks' core, ported from Mallard: how seeds are chosen from your library and plays, Tune, how candidates are ranked, dealt and excluded, the picks store and the cache. Mallard's own parity test runs against it in CI.
@@ -10,3 +10,4 @@
 - The daily build, as Mallard's: seeds from your library and listening, their similar artists on ListenBrainz, the world's biggest artists kept out, five picks and one stretch pick found on your services, built once a day from 4:00 (or the hour you set) when a player is connected. Auto-add (off, into the library, onto Listen Later) for the day's build; a rebuild a Tune change asks for adds nothing.
 - Today's picks in Lyrion's menus, as Material draws them: a Smart Picks app in My Apps (the picks, Why these picks, Tune, Rebuild today's picks) and a Smart Picks list for Material's Home (Settings > Interface > Browse > Home screen items). A pick opens its album: its tracks (from your library when you have it, else from its service) to play or add, then why it was picked, Add to library, Add to Listen Later or the Wish List (when Listen Later is installed), Not for me, and More from / Never start from for the artists it came from. Each Tune change is kept at once and rebuilds today's picks.
 - A settings page under Settings > Plugins > Smart Picks: Smart Picks on or off, the hour the day's picks are built, and whether the five genre picks are added to your library or to Listen Later as soon as they are chosen (the Listen Later choice appears only when that plugin is installed). While Smart Picks is off, Material's Home list and the app show no picks.
+- How it is released: the Release workflow, run only on a version tag (or by hand for one), tests the tagged code, builds SmartPicks.zip and attaches it to the release; the README says how to install it.
