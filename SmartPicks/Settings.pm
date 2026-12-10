@@ -14,9 +14,9 @@ use Plugins::SmartPicks::Build;
 use Plugins::SmartPicks::Later;
 use Plugins::SmartPicks::Menu;
 use Plugins::SmartPicks::Sources;
+use Plugins::SmartPicks::SettingsMenu;
 
 my $prefs = preferences('plugin.smartpicks');
-my %ADD_TO = map { ($_ => 1) } qw(off library later);
 
 sub name { Slim::Web::HTTP::CSRF->protectName('PLUGIN_SMARTPICKS') }
 sub page { Slim::Web::HTTP::CSRF->protectURI('plugins/SmartPicks/settings/basic.html') }
@@ -28,9 +28,8 @@ sub clean {
 	my $p = shift;
 	$p->{pref_enabled} = $p->{pref_enabled} ? 1 : 0;
 	my $h = $p->{pref_hour};
-	$p->{pref_hour} = defined $h && !ref $h && $h =~ /^\s*([0-9]{1,2})\s*\z/ && $1 <= 23 ? 0 + $1 : Plugins::SmartPicks::Build::hour();
-	my $a = $p->{pref_addTo};
-	$p->{pref_addTo} = defined $a && !ref $a && $ADD_TO{$a} ? $a : Plugins::SmartPicks::Build::addTo();
+	$p->{pref_hour} = Plugins::SmartPicks::SettingsMenu::hourOf($h) // Plugins::SmartPicks::Build::hour();
+	$p->{pref_addTo} = Plugins::SmartPicks::SettingsMenu::addToOf($p->{pref_addTo}) // Plugins::SmartPicks::Build::addTo();
 }
 
 sub handler {

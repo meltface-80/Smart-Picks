@@ -63,7 +63,7 @@ sub homeFeed {
 	$cb->({ items => [ map { pickRow($_) } @$rows ] });
 }
 
-# The My Apps app: the picks (or why there are none yet), then Why these picks, Tune and Rebuild.
+# The My Apps app: the picks (or why there are none yet), then Why these picks, Tune, Settings and Rebuild.
 sub topLevel {
 	my ($client, $cb) = @_;
 	my ($day, $all, $rows) = today();
@@ -83,6 +83,7 @@ sub topLevel {
 		}
 		push @items, { name => 'Why these picks', type => 'link', url => \&Plugins::SmartPicks::TuneMenu::why },
 			{ name => 'Tune', type => 'link', url => \&Plugins::SmartPicks::TuneMenu::tune },
+			{ name => 'Settings', type => 'link', url => \&Plugins::SmartPicks::SettingsMenu::menu },
 			{ name => "Rebuild today\x{2019}s picks", type => 'link', url => \&rebuild, nextWindow => 'refresh' };
 		$cb->({ items => \@items });
 	};

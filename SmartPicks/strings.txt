@@ -47,4 +47,4 @@ PLUGIN_SMARTPICKS_ELSEWHERE
 	EN	Today's picks, Tune and Rebuild
 
 PLUGIN_SMARTPICKS_ELSEWHERE_DESC
-	EN	Today's picks, Why these picks, Tune and Rebuild today's picks are in My Apps > Smart Picks. To see the picks on Material's Home, turn on Smart Picks under Settings > Interface > Browse > Home screen items.
+	EN	Today's picks, Why these picks, Tune, these settings and Rebuild today's picks are in My Apps > Smart Picks. To see the picks on Material's Home, turn on Smart Picks under Settings > Interface > Browse > Home screen items.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- My Apps > Smart Picks has a Settings row: the hour the day's picks are built, and whether the genre picks are added to your library, to Listen Later (offered while it is installed) or not at all. Each choice is kept at once; the plugin's settings page keeps the same settings.
 - repo.xml at the root of main, pointing at v0.0.1's zip, so Lyrion installs Smart Picks from https://raw.githubusercontent.com/meltface-80/Smart-Picks/main/repo.xml.
 
 ## v0.0.1

@@ -72,4 +72,39 @@ is_deeply([ grep { !$strings{$_} } @named ], [], 'each of them is in strings.txt
 my %fields = map { ($_ => 1) } $html =~ /name="pref_(\w+)"/g;
 is_deeply([ sort keys %fields ], [ sort((Plugins::SmartPicks::Settings->prefs)[1 .. 3]) ], "the template's fields are the page's prefs");
 
+# --- the app's Settings row (My Apps > Smart Picks > Settings) ---
+require Plugins::SmartPicks::Menu;
+require Plugins::SmartPicks::SettingsMenu;
+my $client = $Slim::Player::Client::CLIENTS[0];
+sub feed { my ($code, @pass) = @_; my $r; $code->($client, sub { $r = shift }, {}, @pass); Stubs::runTimers(); $r }
+my $top;
+Plugins::SmartPicks::Menu::topLevel($client, sub { $top = shift }); Stubs::runTimers();
+my ($row) = grep { $_->{name} eq 'Settings' } @{ $top->{items} };
+is($row && $row->{url}, \&Plugins::SmartPicks::SettingsMenu::menu, 'the app has a Settings row');
+$Stubs::PREFS{'plugin.smartpicks:hour'} = 4; $Stubs::PREFS{'plugin.smartpicks:addTo'} = 'off';
+$later = 0; Plugins::SmartPicks::Later::forget();
+my $m = feed(\&Plugins::SmartPicks::SettingsMenu::menu);
+is_deeply([ map { $_->{name} } @{ $m->{items} } ], ["Build the day\x{2019}s picks at: 04:00", 'Add the genre picks: Off', Plugins::SmartPicks::SettingsMenu::READY], 'the hour, the genre picks, the service note');
+my ($hours, $adds) = @{ $m->{items} };
+is(scalar @{ $hours->{items} }, 24, 'every hour offered');
+is($hours->{items}[4]{name}, "\x{2713} 04:00", 'the one set ticked');
+is($hours->{items}[6]{nextWindow}, 'parent', 'a choice goes back to the settings, redrawn');
+is_deeply([ map { $_->{name} } @{ $adds->{items} } ], ["\x{2713} Off", 'Add to library'], 'no Listen Later installed: not offered');
+is(feed($hours->{items}[6]{url}, @{ $hours->{items}[6]{passthrough} })->{items}[0]{name}, 'Smart Picks will build at 06:00', 'an hour chosen: said');
+is($Stubs::PREFS{'plugin.smartpicks:hour'}, 6, 'and kept');
+is(feed($adds->{items}[1]{url}, @{ $adds->{items}[1]{passthrough} })->{items}[0]{name}, "The genre picks will be added to their service's library", 'Add to library chosen: said');
+is($Stubs::PREFS{'plugin.smartpicks:addTo'}, 'library', 'and kept');
+$later = 1; Plugins::SmartPicks::Later::forget();
+$m = feed(\&Plugins::SmartPicks::SettingsMenu::menu);
+is_deeply([ map { $_->{name} } @{ $m->{items}[1]{items} } ], ['Off', "\x{2713} Add to library", 'Add to Listen Later'], 'Listen Later installed: offered too');
+my $l = $m->{items}[1]{items}[2];
+is(feed($l->{url}, @{ $l->{passthrough} })->{items}[0]{name}, 'The genre picks will go on Listen Later', 'Listen Later chosen: said');
+is($Stubs::PREFS{'plugin.smartpicks:addTo'}, 'later', 'and kept');
+is(feed(\&Plugins::SmartPicks::SettingsMenu::set, { pref => 'hour', value => 24 })->{items}[0]{name}, 'hour must be 0-23', 'an hour that is not one: refused');
+is($Stubs::PREFS{'plugin.smartpicks:hour'}, 6, 'nothing changed');
+is(feed(\&Plugins::SmartPicks::SettingsMenu::set, { pref => 'addTo', value => 'all' })->{items}[0]{name}, "Couldn\x{2019}t save that", 'a choice that is not one: refused');
+is($Stubs::PREFS{'plugin.smartpicks:addTo'}, 'later', 'nothing changed');
+$Slim::Utils::PluginManager::ENABLED{'Plugins::Qobuz::Plugin'} = 0;
+is(feed(\&Plugins::SmartPicks::SettingsMenu::menu)->{items}[2]{name}, Plugins::SmartPicks::SettingsMenu::NO_SERVICE, 'no service: says to sign in first');
+
 done_testing;

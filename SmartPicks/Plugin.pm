@@ -17,6 +17,7 @@ use Plugins::SmartPicks::Library;
 use Plugins::SmartPicks::Menu;
 use Plugins::SmartPicks::Plays;
 use Plugins::SmartPicks::Services;
+use Plugins::SmartPicks::SettingsMenu;
 use Plugins::SmartPicks::Sources;
 use Plugins::SmartPicks::TuneMenu;
 
