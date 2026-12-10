@@ -3,3 +3,48 @@ PLUGIN_SMARTPICKS
 
 PLUGIN_SMARTPICKS_DESC
 	EN	Five or six albums a day by artists you don't own, chosen from your library and your listening, found on Qobuz, TIDAL, Deezer or Spotify.
+
+PLUGIN_SMARTPICKS_ENABLED
+	EN	Build today's picks
+
+PLUGIN_SMARTPICKS_ENABLED_DESC
+	EN	When on, Smart Picks reads your library once a day and asks ListenBrainz and MusicBrainz for albums by artists you don't own, then looks them up on your streaming services. When off it does nothing at all — no daily build, no requests to anybody.
+
+PLUGIN_SMARTPICKS_ENABLED_NOTE
+	EN	Everything below applies only while this is on.
+
+PLUGIN_SMARTPICKS_HOUR
+	EN	Build the day's picks at
+
+PLUGIN_SMARTPICKS_HOUR_DESC
+	EN	The hour the daily build runs, in this server's local time. It reads your library, then asks ListenBrainz and MusicBrainz about artists you don't own and looks each one up on your streaming services. Early morning keeps all of that away from anything you are listening to. If no player is connected at that hour, the build runs once one is.
+
+PLUGIN_SMARTPICKS_HOUR_NOTE
+	EN	Nothing here touches your music files or your LMS database — Smart Picks only reads them.
+
+PLUGIN_SMARTPICKS_ADDTO
+	EN	Add the genre picks
+
+PLUGIN_SMARTPICKS_ADDTO_DESC
+	EN	What happens to the five genre-based picks as soon as they are chosen. Add to library saves each one in its service's library (Qobuz or TIDAL, wherever it was found); a scan then brings it into this library. Add to Listen Later puts each on the Listen Later plugin's list (only while that plugin is installed in LMS). The stretch pick is never added automatically; that one is always yours to accept or reject. Every pick can still go on Listen Later by hand.
+
+PLUGIN_SMARTPICKS_ADDTO_OFF
+	EN	Off
+
+PLUGIN_SMARTPICKS_ADDTO_LIBRARY
+	EN	Add to library
+
+PLUGIN_SMARTPICKS_ADDTO_LATER
+	EN	Add to Listen Later
+
+PLUGIN_SMARTPICKS_SERVICE_READY
+	EN	The stretch pick is never added automatically — that one is always yours to accept or reject.
+
+PLUGIN_SMARTPICKS_SERVICE_NONE
+	EN	Sign in to Qobuz or TIDAL on your server first — without one, there is nothing to find the picks on.
+
+PLUGIN_SMARTPICKS_ELSEWHERE
+	EN	Today's picks, Tune and Rebuild
+
+PLUGIN_SMARTPICKS_ELSEWHERE_DESC
+	EN	Today's picks, Why these picks, Tune and Rebuild today's picks are in My Apps > Smart Picks. To see the picks on Material's Home, turn on Smart Picks under Settings > Interface > Browse > Home screen items.

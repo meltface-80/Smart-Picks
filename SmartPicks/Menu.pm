@@ -57,6 +57,7 @@ sub _text { +{ name => shift, type => 'text' } }
 # Material's Home list: the picks alone, the same rows however many are asked for; a build started when today has none.
 sub homeFeed {
 	my ($client, $cb) = @_;
+	return $cb->({ items => [] }) unless Plugins::SmartPicks::Build::enabled();   # switched off: Smart Picks shows nothing (Mallard's)
 	my ($day, undef, $rows) = today();
 	Plugins::SmartPicks::Build::kick($day, 0) unless @$rows;
 	$cb->({ items => [ map { pickRow($_) } @$rows ] });
@@ -72,7 +73,7 @@ sub topLevel {
 	my $answer = sub {
 		my $usable = shift;
 		my @items;
-		if (!$on && !@$rows) { push @items, _text(SWITCHED_OFF) }
+		if (!$on) { push @items, _text(SWITCHED_OFF) }   # switched off: no picks shown (Mallard's); Tune can still be set
 		elsif (!@$rows) { push @items, _text($usable ? BUILDING : NEEDS_SERVICE) }
 		else {
 			push @items, map { pickRow($_) } @$rows;

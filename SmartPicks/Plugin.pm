@@ -41,6 +41,7 @@ sub initPlugin {
 	Plugins::SmartPicks::Plays::init($log);     # the play log
 	Plugins::SmartPicks::Build::init($log);     # the daily build, on its clock
 	Plugins::SmartPicks::Build::onChange(\&_homeChanged);
+	if (main::WEBUI) { require Plugins::SmartPicks::Settings; Plugins::SmartPicks::Settings->new }   # Settings > Plugins > Smart Picks
 }
 
 # Material's Home "Smart Picks" list, when Material is there and takes Home extras (as Listen Later and Qobuz register).

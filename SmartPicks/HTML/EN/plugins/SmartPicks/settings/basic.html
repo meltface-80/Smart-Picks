@@ -1,0 +1,28 @@
+[% PROCESS settings/header.html %]
+
+[% WRAPPER setting title="PLUGIN_SMARTPICKS" desc="PLUGIN_SMARTPICKS_ENABLED_DESC" %]
+<label><input type="checkbox" name="pref_enabled" id="pref_enabled" value="1" [% IF prefs.pref_enabled %]checked="checked"[% END %]> [% 'PLUGIN_SMARTPICKS_ENABLED' | string %]</label>
+<div class="prefDesc">[% 'PLUGIN_SMARTPICKS_ENABLED_NOTE' | string %]</div>
+[% END %]
+
+[% WRAPPER setting title="PLUGIN_SMARTPICKS_HOUR" desc="PLUGIN_SMARTPICKS_HOUR_DESC" %]
+<select class="stdedit" name="pref_hour" id="pref_hour">
+[% FOREACH h = hours %]<option value="[% h.value %]" [% IF prefs.pref_hour == h.value %]selected="selected"[% END %]>[% h.label %]</option>
+[% END %]</select>
+<div class="prefDesc">[% 'PLUGIN_SMARTPICKS_HOUR_NOTE' | string %]</div>
+[% END %]
+
+[% WRAPPER setting title="PLUGIN_SMARTPICKS_ADDTO" desc="PLUGIN_SMARTPICKS_ADDTO_DESC" %]
+<select class="stdedit" name="pref_addTo" id="pref_addTo">
+<option value="off" [% IF prefs.pref_addTo == 'off' %]selected="selected"[% END %]>[% 'PLUGIN_SMARTPICKS_ADDTO_OFF' | string %]</option>
+<option value="library" [% IF prefs.pref_addTo == 'library' %]selected="selected"[% END %]>[% 'PLUGIN_SMARTPICKS_ADDTO_LIBRARY' | string %]</option>
+[% IF later_installed || prefs.pref_addTo == 'later' %]<option value="later" [% IF prefs.pref_addTo == 'later' %]selected="selected"[% END %]>[% 'PLUGIN_SMARTPICKS_ADDTO_LATER' | string %]</option>
+[% END %]</select>
+<div class="prefDesc">[% IF service_ready %][% 'PLUGIN_SMARTPICKS_SERVICE_READY' | string %][% ELSE %][% 'PLUGIN_SMARTPICKS_SERVICE_NONE' | string %][% END %]</div>
+[% END %]
+
+[% WRAPPER setting title="PLUGIN_SMARTPICKS_ELSEWHERE" desc="" %]
+<div class="prefDesc">[% 'PLUGIN_SMARTPICKS_ELSEWHERE_DESC' | string %]</div>
+[% END %]
+
+[% PROCESS settings/footer.html %]
