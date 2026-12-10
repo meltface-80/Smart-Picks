@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- repo.xml points at v0.0.2's zip, so Lyrion offers the update.
+
 ## v0.0.2
 
 - My Apps > Smart Picks has a Settings row: the hour the day's picks are built, and whether the genre picks are added to your library, to Listen Later (offered while it is installed) or not at all. Each choice is kept at once; the plugin's settings page keeps the same settings.
