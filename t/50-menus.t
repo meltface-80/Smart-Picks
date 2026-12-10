@@ -157,6 +157,10 @@ $Slim::Utils::PluginManager::ENABLED{'Plugins::Qobuz::Plugin'} = 1;
 apps(1);
 $r = feed(\&Plugins::SmartPicks::Menu::homeFeed);
 is_deeply(names($r), ['Mogwai', 'Slint', 'Bark Psychosis'], "Material's Home list: the picks alone");
+$Stubs::PREFS{'plugin.smartpicks:enabled'} = 0;
+is_deeply(feed(\&Plugins::SmartPicks::Menu::homeFeed)->{items}, [], "switched off: Material's Home list shows nothing");
+is_deeply(names(feed(\&Plugins::SmartPicks::Menu::topLevel)), [Plugins::SmartPicks::Menu::SWITCHED_OFF, 'Why these picks', 'Tune', "Rebuild today\x{2019}s picks"], 'and the app no picks, only that it is off');
+$Stubs::PREFS{'plugin.smartpicks:enabled'} = 1;
 
 # --- a pick's page ---
 sub page { my $p = shift; feed(\&Plugins::SmartPicks::Album::page, { pick => $p }) }

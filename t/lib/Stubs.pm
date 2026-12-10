@@ -89,6 +89,24 @@ our $LAST_SCAN = 0;
 sub lastScanTime { $LAST_SCAN }
 $INC{'Slim/Music/Import.pm'} = __FILE__;
 
+package main;
+sub WEBUI { 1 }
+
+# Lyrion's settings pages: new() remembered; the base handler stores every pref of prefs() from its pref_ value, as Lyrion's does.
+package Slim::Web::Settings;
+our @PAGES;
+sub new { my $class = shift; push @PAGES, $class; bless {}, $class }
+sub handler {
+	my ($class, $client, $p) = @_;
+	my ($prefs, @names) = $class->prefs;
+	for (@names) { $prefs->set($_, $p->{"pref_$_"}) if $p->{saveSettings}; $p->{prefs}{"pref_$_"} = $prefs->get($_) }
+	return 'BODY';
+}
+$INC{'Slim/Web/Settings.pm'} = __FILE__;
+package Slim::Web::HTTP::CSRF;
+sub protectName { $_[1] }
+sub protectURI { $_[1] }
+
 package Slim::Plugin::Base;
 sub initPlugin {}
 $INC{'Slim/Plugin/Base.pm'} = __FILE__;
