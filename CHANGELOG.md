@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The icon's centre dot now takes Material's colour like the rest of the icon: every shape in the SVG names its colour as #000, which Material replaces.
 - repo.xml points at v0.0.2's zip, so Lyrion offers the update.
 
 ## v0.0.2
