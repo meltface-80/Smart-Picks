@@ -6,7 +6,7 @@ use lib "$FindBin::Bin/lib";
 use Stubs;
 
 # The version is the same everywhere it is shown: install.xml, Plugin.pm, and CHANGELOG.md's newest released heading
-# (or Unreleased above it). repo.xml, when it names a version, names a released one.
+# (or Unreleased above it). repo.xml, when it names a version, names a released one (the newest, once its zip is out).
 sub slurp { my $f = shift; open(my $fh, '<:utf8', $f) or die "$f: $!"; local $/; <$fh> }
 my $base = "$FindBin::Bin/..";
 my ($xml) = slurp("$base/SmartPicks/install.xml") =~ m{<version>([^<]+)</version>};
@@ -22,6 +22,8 @@ if (-f "$base/repo.xml") {
 	my ($url) = $repo =~ m{<url>([^<]+)</url>};
 	like($url, qr{/releases/download/v\Q$rv\E/SmartPicks\.zip$}, 'repo.xml points at its own version\'s zip');
 	like($repo, qr{<sha>[0-9a-f]{40}</sha>}, 'repo.xml carries a sha1');
-	ok(defined $first && $rv eq $first, 'repo.xml names a released version') or diag "repo $rv";
+	# a release PR names the new version first; repo.xml moves to it on its own branch once that release is out
+	my %released = map { ($_ => 1) } $log =~ /^## v?(\d+\.\d+\.\d+)\s*$/mg;
+	ok($released{$rv}, 'repo.xml names a version CHANGELOG.md has released') or diag "repo $rv";
 }
 done_testing;

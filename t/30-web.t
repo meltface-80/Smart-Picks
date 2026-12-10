@@ -52,7 +52,7 @@ my $mb;
 	local *Plugins::SmartPicks::Web::getJson = sub { $ua = $_[1]{'User-Agent'}; $_[3]->({ artists => [] }) };
 	Plugins::SmartPicks::MusicBrainz::get('https://musicbrainz.org/ws/2/artist?query=x', sub { $mb = shift });
 	Stubs::runTimers();
-	is($ua, 'SmartPicksForLMS/0.0.1 (https://github.com/meltface-80/Smart-Picks)', 'its User-Agent: the plugin, its version, its address');
+	is($ua, 'SmartPicksForLMS/' . Plugins::SmartPicks::Plugin::VERSION() . ' (https://github.com/meltface-80/Smart-Picks)', 'its User-Agent: the plugin, its version, its address');
 }
 is_deeply($mb, { artists => [] }, 'MusicBrainz answered');
 is(Plugins::SmartPicks::MusicBrainz::quote('AC/DC (live) "x"'), 'AC\/DC \(live\) \"x\"', 'a term escaped for Lucene');
