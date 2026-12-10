@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- repo.xml at the root of main, pointing at v0.0.1's zip, so Lyrion installs Smart Picks from https://raw.githubusercontent.com/meltface-80/Smart-Picks/main/repo.xml.
+
 ## v0.0.1
 
 - The plugin's skeleton: Lyrion finds it as Smart Picks; tests run with `prove -lr t`, and on every push.
