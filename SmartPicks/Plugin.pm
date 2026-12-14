@@ -12,6 +12,7 @@ use Slim::Utils::Prefs;
 
 use Plugins::SmartPicks::Album;
 use Plugins::SmartPicks::Build;
+use Plugins::SmartPicks::Cli;
 use Plugins::SmartPicks::Data;
 use Plugins::SmartPicks::Library;
 use Plugins::SmartPicks::Menu;
@@ -42,6 +43,7 @@ sub initPlugin {
 	Plugins::SmartPicks::Plays::init($log);     # the play log
 	Plugins::SmartPicks::Build::init($log);     # the daily build, on its clock
 	Plugins::SmartPicks::Build::onChange(\&_homeChanged);
+	Plugins::SmartPicks::Cli::init();           # the commands Mallard asks, so the two keep one set of picks
 	if (main::WEBUI) { require Plugins::SmartPicks::Settings; Plugins::SmartPicks::Settings->new }   # Settings > Plugins > Smart Picks
 }
 
