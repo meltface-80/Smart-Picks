@@ -4,16 +4,16 @@
     <title lang="EN">Smart Picks</title>
   </details>
   <plugins>
-    <plugin name="SmartPicks" version="0.0.3" minTarget="9.0.0" maxTarget="*">
+    <plugin name="SmartPicks" version="0.0.4" minTarget="9.0.0" maxTarget="*">
       <title lang="EN">Smart Picks</title>
       <desc lang="EN">Five or six albums a day by artists you don't own, chosen from your library and your listening, found on Qobuz, TIDAL, Deezer or Spotify.</desc>
       <category>misc</category>
-      <url>https://github.com/meltface-80/Smart-Picks/releases/download/v0.0.3/SmartPicks.zip</url>
+      <url>https://github.com/meltface-80/Smart-Picks/releases/download/v0.0.4/SmartPicks.zip</url>
       <icon>https://raw.githubusercontent.com/meltface-80/Smart-Picks/main/SmartPicks/HTML/EN/plugins/SmartPicks/html/images/smartpicks_svg.png</icon>
       <link>https://github.com/meltface-80/Smart-Picks</link>
       <creator>MusicD Projects</creator>
       <email></email>
-      <sha>4d5a3dcbe04a8bc58d2974239a146965ebcfefec</sha>
+      <sha>f1c3b7077425041839f8ba8b9c5d4ca856745091</sha>
     </plugin>
   </plugins>
 </extensions>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- repo.xml points at v0.0.4's zip, so Lyrion offers the update.
+
 ## v0.0.4
 
 - repo.xml points at v0.0.3's zip, so Lyrion offers the update.
