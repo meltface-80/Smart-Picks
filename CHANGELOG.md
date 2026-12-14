@@ -3,6 +3,7 @@
 ## Unreleased
 
 - repo.xml points at v0.0.3's zip, so Lyrion offers the update.
+- Commands another plugin can ask (`smartpicks api|picks|kick|rebuild|block|why|tune|settings|import`), so Mallard shows these picks, their Tune, "Not for me" and settings instead of keeping its own: one set of picks, whichever app you look in.
 
 ## v0.0.3
 
